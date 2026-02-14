@@ -59,15 +59,14 @@
 
     <!-- Action Buttons -->
     <div class="button-row">
-
-        @if ($session->status !== 'working')
-            <button type="button" wire:click="clockIn" class="btn btn-green">
+     @if ($session->status !== 'working')
+            <button type="button" wire:click="clockIn" class="btn bg-green-600 hover:bg-green-700">
                 Clock In
             </button>
         @endif
 
         @if ($session->status === 'working')
-            <button type="button" wire:click="clockOut" class="btn btn-red">
+            <button type="button" wire:click="clockOut" class="btn bg-red-600 hover:bg-red-700">
                 Clock Out
             </button>
         @endif

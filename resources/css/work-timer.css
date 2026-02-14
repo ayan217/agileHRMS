@@ -90,7 +90,6 @@
 }
 
 .btn {
-    background: rgba(255,255,255,0.08);
     border: none;
     padding: 10px 18px;
     border-radius: 8px;
@@ -99,11 +98,10 @@
     letter-spacing: 0.8px;
     color: #ffffff;
     cursor: pointer;
-    transition: background 0.15s ease, transform 0.05s ease;
+    transition: transform 0.05s ease;
 }
 
 .btn:hover {
-    background: rgba(255,255,255,0.18);
     transform: translateY(-1px);
 }
 
