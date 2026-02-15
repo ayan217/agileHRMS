@@ -59,7 +59,7 @@
 
     <!-- Action Buttons -->
     <div class="button-row">
-     @if ($session->status !== 'working')
+        @if ($session->status !== 'working')
             <button type="button" wire:click="clockIn" class="btn bg-green-600 hover:bg-green-700">
                 Clock In
             </button>
@@ -86,6 +86,7 @@
 
     function startGlobalTimer() {
 
+        // Clear previous interval if exists
         if (window.globalTimerLoop) {
             clearInterval(window.globalTimerLoop);
         }
@@ -125,7 +126,10 @@
             display.innerText = format(total);
         }
 
+        // Run immediately
         tick();
+
+        // Update every second
         window.globalTimerLoop = setInterval(tick, 1000);
     }
 
