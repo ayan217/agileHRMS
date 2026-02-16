@@ -52,19 +52,29 @@ class WorkTimer extends Component
             ->whereNull('clock_out')
             ->first();
 
-        if (
-            $openSession && Carbon::parse($openSession->clock_in)->lt($cutoffToday)
-        ) {
+        if ($openSession) {
+            $clockInTime = Carbon::parse($openSession->clock_in);
+            
+            // Calculate the next 5 AM after clock_in
+            $nextCutoff = $clockInTime->copy()->addDay()->setTime(5, 0);
+            
+            // If clock_in was before 5 AM, next cutoff is same day 5 AM
+            if ($clockInTime->hour < 5) {
+                $nextCutoff = $clockInTime->copy()->setTime(5, 0);
+            }
+            
+            // Only close if:
+            // 1. Next cutoff has passed (crossed 5 AM)
+            // 2. Clock_in is before current cutoff (old session)
+            if ($now->gt($nextCutoff) && $clockInTime->lt($cutoffToday)) {
+                $workedSeconds = $clockInTime->diffInSeconds($nextCutoff);
+                $openSession->increment('total_work_seconds', $workedSeconds);
 
-            $workedSeconds = $openSession->clock_in
-                ->diffInSeconds($cutoffToday);
-
-            $openSession->increment('total_work_seconds', $workedSeconds);
-
-            $openSession->update([
-                'clock_out' => $cutoffToday,
-                'status'    => 'idle',
-            ]);
+                $openSession->update([
+                    'clock_out' => $nextCutoff,
+                    'status'    => 'idle',
+                ]);
+            }
         }
 
         /*
