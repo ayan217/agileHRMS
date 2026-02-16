@@ -54,6 +54,16 @@
     margin-top: 6px;
     letter-spacing: 3px;
     color: #ffffff;
+    transition: transform 0.2s ease;
+}
+
+.global-timer.pulse {
+    animation: pulse 0.3s ease;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
 }
 
 /* Info grid */

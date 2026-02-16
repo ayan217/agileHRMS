@@ -12,7 +12,11 @@
     <!-- Global Timer -->
     <div class="timer-section">
         <div class="label">Session Timer</div>
-        <div id="globalTimer" class="global-timer">00:00:00</div>
+        <div id="globalTimer" 
+             class="global-timer"
+             data-status="{{ $session->status }}"
+             data-clock-in="{{ $session->clock_in }}"
+             data-total-worked="{{ $session->total_work_seconds ?? 0 }}">00:00:00</div>
     </div>
 
     <!-- Info Grid -->
@@ -60,14 +64,16 @@
     <!-- Action Buttons -->
     <div class="button-row">
         @if ($session->status !== 'working')
-            <button type="button" wire:click="clockIn" class="btn bg-green-600 hover:bg-green-700">
-                Clock In
+            <button type="button" wire:click="clockIn" wire:loading.attr="disabled" class="btn bg-green-600 hover:bg-green-700">
+                <span wire:loading.remove wire:target="clockIn">Clock In</span>
+                <span wire:loading wire:target="clockIn">Processing...</span>
             </button>
         @endif
 
         @if ($session->status === 'working')
-            <button type="button" wire:click="clockOut" class="btn bg-red-600 hover:bg-red-700">
-                Clock Out
+            <button type="button" wire:click="clockOut" wire:loading.attr="disabled" class="btn bg-red-600 hover:bg-red-700">
+                <span wire:loading.remove wire:target="clockOut">Clock Out</span>
+                <span wire:loading wire:target="clockOut">Processing...</span>
             </button>
         @endif
 
@@ -76,13 +82,31 @@
 
 </div>
 
+@script
+<script>
+    // Auto-refresh session every 60 minutes to keep CSRF valid
+    setInterval(() => {
+        fetch(window.location.href, { 
+            method: 'HEAD',
+            credentials: 'same-origin'
+        }).then(() => {
+            console.log('Session refreshed');
+        });
+    }, 3600000); // 60 minutes
+
+    $wire.on('tokenExpired', () => {
+        alert('Your session has expired. The page will reload.');
+        window.location.reload();
+    });
+</script>
+@endscript
+
 
 
 <!-- SINGLE GLOBAL TIMER -->
 <script>
     document.addEventListener('DOMContentLoaded', startGlobalTimer);
     document.addEventListener('livewire:navigated', startGlobalTimer);
-    document.addEventListener('livewire:init', startGlobalTimer);
 
     function startGlobalTimer() {
 
@@ -91,13 +115,13 @@
             clearInterval(window.globalTimerLoop);
         }
 
-        const status = @json($session->status);
-        const clockIn = @json($session->clock_in);
-        const totalWorked = @json($session->total_work_seconds ?? 0);
-
         const display = document.getElementById('globalTimer');
+        
+        const status = display.getAttribute('data-status');
+        const clockIn = display.getAttribute('data-clock-in');
+        const totalWorked = parseInt(display.getAttribute('data-total-worked')) || 0;
 
-        let baseSeconds = parseInt(totalWorked) || 0;
+        let baseSeconds = totalWorked;
 
         function format(sec) {
             sec = Math.max(0, Math.floor(sec));
@@ -110,7 +134,7 @@
         }
 
         // If not currently working → just show stored total
-        if (status !== 'working' || !clockIn) {
+        if (status !== 'working' || !clockIn || clockIn === 'null') {
             display.innerText = format(baseSeconds);
             return;
         }
@@ -134,8 +158,15 @@
     }
 
     document.addEventListener('livewire:init', () => {
-        Livewire.on('hardReload', () => {
-            window.location.reload(true);
+        Livewire.hook('commit', ({ component, respond }) => {
+            respond(() => {
+                const display = document.getElementById('globalTimer');
+                display.classList.add('pulse');
+                setTimeout(() => {
+                    display.classList.remove('pulse');
+                    startGlobalTimer();
+                }, 300);
+            });
         });
     });
 </script>

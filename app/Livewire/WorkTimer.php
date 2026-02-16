@@ -104,8 +104,6 @@ class WorkTimer extends Component
 
     public function clockIn()
     {
-        $this->dispatch('hardReload');
-
         if ($this->session->status === 'working') {
             return;
         }
@@ -159,8 +157,6 @@ class WorkTimer extends Component
             'clock_out' => $now,
             'status'    => 'idle',
         ]);
-
-        $this->dispatch('hardReload');
     }
 
     /* ---------------- RENDER ---------------- */
